@@ -159,28 +159,35 @@ helm uninstall webapp -n lfrfpq
 ### Frontend and API Communication
 
 ![Nginx Frontend](screenshots/readme_frontend.png)
-![Load Balancing](screenshots/readme_api_info_loadbalancing.png)
+
+![Load Balancing](screenshots/readme_10.2_load_balancing.png)
 
 ### Load Generator Experiments (4.4)
 
 **Low Load**
+
 ![Low Load](screenshots/readme_4.4_lowload.png)
 
 **Medium Load**
+
 ![Medium Load](screenshots/readme_4.4_mediumload.png)
 
 **High Load**
-![High Load](screenshots/readme_4.4_highload_6.2_B.png)
+
+![High Load](screenshots/readme_4.4_highload.png)
 
 ### HPA Experiments (6.2)
 
 **Experiment A – Minimum Replica Count (2 replicas)**
+
 ![HPA Experiment A](screenshots/readme_6.2_A.png)
 
 **Experiment B – Scale Up (max 5 replicas)**
-![HPA Experiment B](screenshots/readme_4.4_highload_6.2_B.png)
+
+![HPA Experiment B](screenshots/readme_6.2_B.png)
 
 **Experiment C – Scale Down (5 → 2 replicas)**
+
 ![HPA Experiment C](screenshots/readme_6.2_C.png)
 
 ### Fault Tolerance (7.1 & 7.2)
@@ -190,30 +197,39 @@ helm uninstall webapp -n lfrfpq
 ### Configuration and Application Updates (8.1 – 8.3)
 
 **8.1 – Nginx ConfigMap Update**
+
 ![Nginx ConfigMap Update](screenshots/readme_8.1.png)
 
 **8.2 – Python Backend Rolling Update (1.0 → 2.0)**
+
 ![Python Rolling Update](screenshots/readme_8.2.png)
 
 **8.3 – Load Generator ConfigMap Rollout**
+
 ![Load Generator Rollout](screenshots/readme_8.3.png)
 
 ### Helm Validation and Deployment (9.5)
 
 **9.5 A – Helm Lint**
+
 ![Helm Lint](screenshots/readme_9.5_A.png)
 
 **9.5 B – Helm Template**
+
 ![Helm Template](screenshots/readme_9.5_B.png)
 
 **9.5 C – Deploy Script Install (`./deploy.sh`)**
+
 ![Helm Deploy](screenshots/readme_9.5_C.png)
 
 **9.5 D – Inspect Release (`helm list`, `status`, `get values`)**
+
 ![Helm Inspect Release](screenshots/readme_9.5_D.png)
 
 **9.5 E – Upgrade Release (`REVISION: 2`)**
+
 ![Helm Upgrade](screenshots/readme_9.5_E.png)
 
 **9.5 F – Uninstall Release**
+
 ![Helm Uninstall](screenshots/readme_9.5_F.png)
