@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: load-generator-config
+  namespace: {{ .Values.namespace }}
+data:
+  BACKEND_URL: "http://{{ .Values.backend.name }}:{{ .Values.backend.servicePort }}"
+  REQUEST_INTERVAL: "{{ .Values.loadGenerator.requestInterval }}"
+  COMPUTE_DURATION: "{{ .Values.loadGenerator.computeDuration }}"
+  CONCURRENT_REQUESTS: "{{ .Values.loadGenerator.concurrentRequests }}"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.loadGenerator.name }}
+  namespace: {{ .Values.namespace }}
+spec:
+  replicas: {{ .Values.loadGenerator.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.loadGenerator.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.loadGenerator.name }}
+    spec:
+      containers:
+        - name: load-generator
+          image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
+          env:
+            - name: APP_MODE
+              value: "load-generator"
+          envFrom:
+            - configMapRef:
+                name: load-generator-config
+          resources:
+            {{- toYaml .Values.loadGenerator.resources | nindent 12 }}

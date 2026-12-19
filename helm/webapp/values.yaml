@@ -1,0 +1,53 @@
+namespace: lfrfpq
+
+backend:
+  name: python-backend
+  image:
+    repository: boldire/python-homework
+    tag: "1.0"
+  replicas: 2
+  servicePort: 5337
+  containerPort: 5000
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+    limits:
+      cpu: "500m"
+      memory: "256Mi"
+
+frontend:
+  name: nginx-frontend
+  image:
+    repository: nginx
+    tag: "latest"
+  replicas: 1
+  servicePort: 80
+  nodePort: 30421
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "64Mi"
+    limits:
+      cpu: "250m"
+      memory: "128Mi"
+
+loadGenerator:
+  name: python-load-generator
+  replicas: 1
+  requestInterval: "3"
+  computeDuration: "5"
+  concurrentRequests: "3"
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "64Mi"
+    limits:
+      cpu: "200m"
+      memory: "128Mi"
+
+hpa:
+  name: python-hpa
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 50

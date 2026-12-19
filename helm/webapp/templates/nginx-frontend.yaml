@@ -1,0 +1,118 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config
+  namespace: {{ .Values.namespace }}
+data:
+  nginx.conf: |
+    events {
+        worker_connections 1024;
+    }
+
+    http {
+        server {
+            listen 80;
+
+            location / {
+                root /usr/share/nginx/html;
+                index index.html;
+            }
+
+            location /api/ {
+                proxy_pass http://{{ .Values.backend.name }}:{{ .Values.backend.servicePort }};
+                proxy_set_header Host $host;
+                proxy_set_header X-Real-IP $remote_addr;
+            }
+
+            location /health {
+                proxy_pass http://{{ .Values.backend.name }}:{{ .Values.backend.servicePort }}/health;
+            }
+        }
+    }
+  index.html: |
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Kubernetes Homework</title>
+        <style>
+            body { font-family: Arial, sans-serif; max-width: 700px; margin: 40px auto; padding: 0 20px; }
+            button { padding: 10px 15px; margin: 5px 5px 5px 0; cursor: pointer; }
+            pre { background: #f4f4f4; padding: 15px; border-radius: 5px; overflow-x: auto; }
+        </style>
+    </head>
+    <body>
+        <h1>Two-Tier Kubernetes Web Application (Helm)</h1>
+        <p>Nginx frontend communicating with the Python backend via Kubernetes Service DNS.</p>
+        <div>
+            <button onclick="callApi('/api/message')">Get Message (/api/message)</button>
+            <button onclick="callApi('/api/info')">Get Backend Info (/api/info)</button>
+            <button onclick="callApi('/api/compute?seconds=5')">Compute Primes 5s (/api/compute)</button>
+        </div>
+        <h3>Response:</h3>
+        <pre id="output">Click a button above...</pre>
+        <script>
+            async function callApi(endpoint) {
+                document.getElementById('output').textContent = 'Loading...';
+                try {
+                    const res = await fetch(endpoint);
+                    const data = await res.json();
+                    document.getElementById('output').textContent = JSON.stringify(data, null, 2);
+                } catch (err) {
+                    document.getElementById('output').textContent = 'Error: ' + err;
+                }
+            }
+        </script>
+    </body>
+    </html>
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.frontend.name }}
+  namespace: {{ .Values.namespace }}
+spec:
+  replicas: {{ .Values.frontend.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.frontend.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.frontend.name }}
+    spec:
+      containers:
+        - name: nginx
+          image: "{{ .Values.frontend.image.repository }}:{{ .Values.frontend.image.tag }}"
+          ports:
+            - containerPort: {{ .Values.frontend.servicePort }}
+          resources:
+            {{- toYaml .Values.frontend.resources | nindent 12 }}
+          volumeMounts:
+            - name: nginx-conf
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+            - name: nginx-html
+              mountPath: /usr/share/nginx/html/index.html
+              subPath: index.html
+      volumes:
+        - name: nginx-conf
+          configMap:
+            name: nginx-config
+        - name: nginx-html
+          configMap:
+            name: nginx-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.frontend.name }}
+  namespace: {{ .Values.namespace }}
+spec:
+  type: NodePort
+  selector:
+    app: {{ .Values.frontend.name }}
+  ports:
+    - port: {{ .Values.frontend.servicePort }}
+      targetPort: {{ .Values.frontend.servicePort }}
+      nodePort: {{ .Values.frontend.nodePort }}
